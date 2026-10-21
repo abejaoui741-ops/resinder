@@ -1,0 +1,35 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: dark; }
+html { background: #0c1519; }
+body {
+  font-family: var(--font-body), system-ui, sans-serif;
+  color: #e9efe9;
+  background:
+    radial-gradient(1200px 500px at 15% -10%, rgba(240, 178, 74, 0.07), transparent 60%),
+    #0c1519;
+  min-height: 100vh;
+  line-height: 1.5;
+}
+h1, h2, h3 { font-family: var(--font-display), system-ui, sans-serif; letter-spacing: -0.01em; }
+
+@layer components {
+  .field {
+    @apply w-full rounded-lg border border-ink-600 bg-ink-900 px-3 py-2.5 text-paper-100 placeholder:text-paper-500;
+  }
+  .field:focus-visible, .btn:focus-visible, a:focus-visible, select:focus-visible, textarea:focus-visible {
+    @apply outline outline-2 outline-offset-2 outline-amber-400;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center rounded-lg px-4 py-2.5 font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary { @apply bg-amber-400 text-ink-950 hover:bg-amber-500; }
+  .btn-quiet { @apply border border-ink-600 bg-ink-800 text-paper-100 hover:bg-ink-700; }
+  .label { @apply mb-1.5 block text-sm text-paper-300; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
