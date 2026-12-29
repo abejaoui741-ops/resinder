@@ -2,7 +2,7 @@ export type WebsiteStatus = "none" | "found" | "verify";
 
 export interface Place {
   key: string; // stable id, e.g. "osm:node:123" or "google:ChIJ..."
-  source: "osm" | "google";
+  source: "osm" | "google" | "apple";
   name: string;
   category: string;
   address: string;
