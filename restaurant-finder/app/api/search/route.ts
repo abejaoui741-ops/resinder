@@ -3,11 +3,16 @@ import { geocode } from "@/lib/geo";
 import { searchOsm } from "@/lib/osm";
 import { googleConfigured, searchGoogle } from "@/lib/google";
 import { allow } from "@/lib/ratelimit";
+import { appleWebsite } from "@/lib/appleCheck";
+import { classifyWebsite } from "@/lib/classify";
 import { CATEGORIES, GOOGLE_MAX_MILES, OSM_MAX_MILES, type Place } from "@/lib/types";
 
 export const maxDuration = 60;
 
 const ORDER = { none: 0, verify: 1, found: 2 } as const;
+
+// Each check uses one SerpApi search, so only the closest few are checked.
+const APPLE_CHECK_LIMIT = 10;
 
 export async function POST(req: NextRequest) {
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "unknown";
@@ -84,6 +89,22 @@ export async function POST(req: NextRequest) {
       source === "google"
         ? await searchGoogle(center.lat, center.lon, effectiveRadius, category)
         : await searchOsm(center.lat, center.lon, effectiveRadius, category);
+
+    // Second check: ask Apple Maps about the closest places with no website listed.
+    const toCheck = places
+      .filter((p) => p.websiteStatus === "none")
+      .sort((a, b) => a.distanceMiles - b.distanceMiles)
+      .slice(0, APPLE_CHECK_LIMIT);
+    await Promise.all(
+      toCheck.map(async (p) => {
+        const apple = await appleWebsite(p.name, p.lat, p.lon);
+        if (!apple.website) return;
+        const cls = classifyWebsite(apple.website, false);
+        p.website = cls.url;
+        p.websiteStatus = cls.status;
+        p.websiteNote = `Apple Maps: ${cls.note}`;
+      })
+    );
 
     places.sort(
       (a, b) =>
